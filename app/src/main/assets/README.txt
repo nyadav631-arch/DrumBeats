@@ -1,0 +1,1 @@
+The Android starter currently opens the DrumBeats GitHub Pages site. Enable GitHub Pages after adding the web preview. This is a starter shell, not the finished app.
