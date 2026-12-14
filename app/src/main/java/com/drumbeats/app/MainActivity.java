@@ -1,20 +1,9 @@
 package com.drumbeats.app;
-import android.app.Activity;
-import android.os.Bundle;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.graphics.Color;
-public class MainActivity extends Activity {
-  @Override public void onCreate(Bundle state) {
-    super.onCreate(state);
-    getWindow().setStatusBarColor(Color.rgb(10,10,10));
-    getWindow().setNavigationBarColor(Color.rgb(10,10,10));
-    WebView view = new WebView(this);
-    view.setBackgroundColor(Color.rgb(10,10,10));
-    view.getSettings().setJavaScriptEnabled(true);
-    view.getSettings().setDomStorageEnabled(true);
-    view.setWebViewClient(new WebViewClient());
-    setContentView(view);
-    view.loadUrl("https://nyadav631-arch.github.io/DrumBeats/");
-  }
+import android.app.Activity;import android.content.ActivityNotFoundException;import android.content.Intent;import android.net.Uri;import android.os.Bundle;import android.webkit.ValueCallback;import android.webkit.WebChromeClient;import android.webkit.WebSettings;import android.webkit.WebView;import android.webkit.WebViewClient;import android.graphics.Color;
+public class MainActivity extends Activity{
+private static final int FILE_CHOOSER_REQUEST=4102;private WebView webView;private ValueCallback<Uri[]> fileCallback;
+@Override public void onCreate(Bundle state){super.onCreate(state);getWindow().setStatusBarColor(Color.rgb(9,9,9));getWindow().setNavigationBarColor(Color.rgb(9,9,9));webView=new WebView(this);webView.setBackgroundColor(Color.rgb(9,9,9));setContentView(webView);WebSettings s=webView.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(true);s.setMediaPlaybackRequiresUserGesture(true);webView.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){if(fileCallback!=null)fileCallback.onReceiveValue(null);fileCallback=cb;try{startActivityForResult(p.createIntent(),FILE_CHOOSER_REQUEST);return true;}catch(ActivityNotFoundException e){fileCallback=null;return false;}}});webView.setWebViewClient(new WebViewClient());webView.loadUrl("file:///android_asset/index.html");}
+@Override protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d);if(r==FILE_CHOOSER_REQUEST&&fileCallback!=null){fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(c,d));fileCallback=null;}}
+@Override public void onBackPressed(){if(webView!=null&&webView.canGoBack())webView.goBack();else super.onBackPressed();}
+@Override protected void onDestroy(){if(fileCallback!=null){fileCallback.onReceiveValue(null);fileCallback=null;}if(webView!=null){webView.destroy();webView=null;}super.onDestroy();}
 }
